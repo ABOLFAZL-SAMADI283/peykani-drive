@@ -1,0 +1,17 @@
+{
+  "name": "PEYKANI | پیکانی",
+  "short_name": "پیکانی",
+  "description": "ساخته شده توسط ابوالفضل صمدی",
+  "lang": "fa",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#05060a",
+  "theme_color": "#05060a",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

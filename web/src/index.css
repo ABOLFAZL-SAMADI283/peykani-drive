@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+@font-face { font-family: 'Vazirmatn'; font-weight: 500; font-display: swap; src: url('@fontsource/vazirmatn/files/vazirmatn-arabic-500-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF, U+200C-200E; }
+@font-face { font-family: 'Vazirmatn'; font-weight: 500; font-display: swap; src: url('@fontsource/vazirmatn/files/vazirmatn-latin-500-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF, U+2212; }
+@font-face { font-family: 'Vazirmatn'; font-weight: 800; font-display: swap; src: url('@fontsource/vazirmatn/files/vazirmatn-arabic-800-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF, U+200C-200E; }
+@font-face { font-family: 'Vazirmatn'; font-weight: 800; font-display: swap; src: url('@fontsource/vazirmatn/files/vazirmatn-latin-800-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF, U+2212; }
+@font-face { font-family: 'Vazirmatn'; font-weight: 900; font-display: swap; src: url('@fontsource/vazirmatn/files/vazirmatn-arabic-900-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF, U+200C-200E; }
+@font-face { font-family: 'Vazirmatn'; font-weight: 900; font-display: swap; src: url('@fontsource/vazirmatn/files/vazirmatn-latin-900-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF, U+2212; }
+
+@theme {
+  --font-fa: 'Vazirmatn', Tahoma, sans-serif;
+}
+
+html, body, #root {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #05060a;
+  overscroll-behavior: none;
+}
+
+body {
+  font-family: var(--font-fa);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.touch-none-all { touch-action: none; }
+
+.logo {
+  font-family: var(--font-fa);
+  font-weight: 900;
+  letter-spacing: 0.22em;
+  direction: ltr;
+  background: linear-gradient(180deg, #fff 25%, #ffd9a0 60%, #ff8a4c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.55));
+  transform: skewX(-7deg);
+}
+
+.glass {
+  background: linear-gradient(180deg, rgba(14, 16, 26, 0.62), rgba(8, 9, 16, 0.5));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.safe-t { top: max(10px, env(safe-area-inset-top)); }
+.safe-l { left: max(14px, env(safe-area-inset-left)); }
+.safe-r { right: max(14px, env(safe-area-inset-right)); }
+.safe-b { bottom: max(14px, env(safe-area-inset-bottom)); }
+
+@keyframes kenburns {
+  from { transform: scale(1.04) translate3d(0, 0, 0); }
+  to { transform: scale(1.14) translate3d(-1.5%, -1%, 0); }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes shine {
+  from { transform: translateX(-160%) skewX(-18deg); }
+  to { transform: translateX(360%) skewX(-18deg); }
+}
+.anim-kenburns { animation: kenburns 14s ease-out forwards; }
+.anim-rise { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.anim-marquee { animation: marquee 11s linear infinite; }
+.anim-shine { animation: shine 2.8s ease-in-out infinite; }
+
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  height: 22px;
+  cursor: pointer;
+}
+input[type='range']::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #ff9a4a var(--fill, 50%), rgba(255, 255, 255, 0.18) var(--fill, 50%));
+}
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 13px;
+  height: 13px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 10px rgba(255, 154, 74, 0.8);
+}
+input[type='range']::-moz-range-track { height: 3px; background: rgba(255, 255, 255, 0.18); }
+input[type='range']::-moz-range-progress { height: 3px; background: #ff9a4a; }
+input[type='range']::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: #fff; }

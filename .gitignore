@@ -4,3 +4,5 @@ android/build/
 android/app/build/
 android/app/*.jks
 android/app/*.keystore
+/web/node_modules/
+/web/dist/
