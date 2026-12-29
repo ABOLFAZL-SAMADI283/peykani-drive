@@ -168,11 +168,42 @@ function hold(set: (v: boolean) => void) {
   return { onPointerDown: on, onPointerUp: off, onPointerCancel: off, onLostPointerCapture: off };
 }
 
+function CameraDragSurface({ engine }: { engine: Engine }) {
+  const drag = useRef<{ x: number; y: number; id: number } | null>(null);
+  const move = (e: RPointerEvent<HTMLDivElement>) => {
+    const previous = drag.current;
+    if (!previous || previous.id !== e.pointerId) return;
+    engine.orbitCamera(e.clientX - previous.x, e.clientY - previous.y);
+    drag.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
+  };
+  const end = (e: RPointerEvent<HTMLDivElement>) => {
+    if (drag.current?.id === e.pointerId) drag.current = null;
+  };
+
+  return (
+    <div
+      role="group"
+      aria-label="ناحیه کنترل دوربین"
+      className="pointer-events-auto touch-none-all absolute inset-0 select-none"
+      style={{ touchAction: 'none' }}
+      onPointerDown={(e) => {
+        if (drag.current) return;
+        e.preventDefault();
+        e.currentTarget.setPointerCapture(e.pointerId);
+        drag.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
+      }}
+      onPointerMove={move}
+      onPointerUp={end}
+      onPointerCancel={end}
+      onLostPointerCapture={end}
+    />
+  );
+}
+
 function TouchControls({ engine }: { engine: Engine }) {
   const scale = engine.settings.buttonScale;
   const wheel = useRef<SVGSVGElement>(null);
   const start = useRef<{ x: number; id: number } | null>(null);
-  const cameraDrag = useRef<{ x: number; y: number; id: number } | null>(null);
   const t = engine.input.touch;
 
   useEffect(() => () => engine.input.reset(), [engine]);
@@ -189,37 +220,11 @@ function TouchControls({ engine }: { engine: Engine }) {
     t.steer = 0;
     if (wheel.current) wheel.current.style.transform = 'rotate(0deg)';
   };
-  const moveCamera = (e: RPointerEvent<HTMLDivElement>) => {
-    const previous = cameraDrag.current;
-    if (!previous || previous.id !== e.pointerId) return;
-    engine.orbitCamera(e.clientX - previous.x, e.clientY - previous.y);
-    cameraDrag.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
-  };
-  const endCamera = (e: RPointerEvent<HTMLDivElement>) => {
-    if (cameraDrag.current?.id === e.pointerId) cameraDrag.current = null;
-  };
   const size = (base: string) => `calc(${base} * ${scale})`;
   const pedal = 'pointer-events-auto touch-none-all grid place-items-center border border-white/25 bg-black/35 text-white backdrop-blur-sm transition-transform data-[on]:scale-95';
 
   return (
     <>
-      <div
-        role="group"
-        aria-label="برای چرخاندن دوربین بکشید"
-        className="pointer-events-auto touch-none-all absolute left-[27%] top-[38%] grid h-[24%] w-[46%] select-none place-items-center rounded-full border border-white/[0.035] bg-black/[0.01] text-[10px] text-white/25"
-        style={{ touchAction: 'none' }}
-        onPointerDown={(e) => {
-          e.preventDefault();
-          e.currentTarget.setPointerCapture(e.pointerId);
-          cameraDrag.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
-        }}
-        onPointerMove={moveCamera}
-        onPointerUp={endCamera}
-        onPointerCancel={endCamera}
-        onLostPointerCapture={endCamera}
-      >
-        چرخش دوربین
-      </div>
       <div
         className="safe-l safe-b touch-none-all pointer-events-auto absolute rounded-full"
         style={{ width: size('clamp(124px,36vh,200px)'), height: size('clamp(124px,36vh,200px)') }}
@@ -281,6 +286,7 @@ export function Hud({ engine, onPause }: { engine: Engine; onPause: () => void }
   }, []);
   return (
     <div className="anim-rise pointer-events-none absolute inset-0 z-20">
+      {touch && <CameraDragSurface engine={engine} />}
       <MiniMap engine={engine} />
       <Radio engine={engine} />
       <button aria-label="توقف بازی" onClick={onPause} className="glass safe-t safe-r pointer-events-auto absolute grid h-11 w-11 place-items-center rounded-full text-white transition hover:bg-white/15 active:scale-90">

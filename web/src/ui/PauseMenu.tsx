@@ -118,7 +118,6 @@ export function PauseMenu({ engine, onResume }: { engine: Engine; onResume: () =
                 <span>ترمز و دنده عقب: <b dir="ltr">S / ↓</b></span>
                 <span>فرمان: <b dir="ltr">A D / ← →</b></span>
                 <span>نیترو: <b dir="ltr">Shift / Space</b></span>
-                <span className="col-span-2">چرخش دوربین: کشیدن در ناحیه مرکزی صفحه</span>
                 <span>پخش و توقف آهنگ: <b>M</b></span>
                 <span>قبلی و بعدی: <b dir="ltr">, .</b></span>
               </div>
