@@ -16,14 +16,3 @@
 ## بازی آنلاین
 
 [▶ شروع بازی پیکانی](https://abolfazl-samadi283.github.io/peykani-drive/)
-
-## نسخهٔ اندروید برای مایکت
-
-پروژهٔ اندروید در پوشهٔ `android/` بازی را در WebView تمام‌صفحه و افقی اجرا می‌کند. برای ساخت APK امضاشده، در تنظیمات GitHub این Secrets را اضافه کنید:
-
-- `ANDROID_KEYSTORE_BASE64`
-- `ANDROID_KEYSTORE_PASSWORD`
-- `ANDROID_KEY_ALIAS`
-- `ANDROID_KEY_PASSWORD`
-
-سپس از بخش **Actions**، گردش‌کار **Build signed Myket APK** را اجرا کنید. فایل خروجی شامل امضاهای v1، v2 و v3 و هش SHA-256 است.
