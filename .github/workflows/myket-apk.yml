@@ -1,0 +1,74 @@
+name: Build signed Myket APK
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "myket-v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: "8.13"
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK
+        run: |
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Build unsigned release APK
+        working-directory: android
+        run: gradle --no-daemon :app:assembleRelease
+      - name: Sign APK with v1, v2, and v3
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ] || [ -z "$ANDROID_KEY_ALIAS" ] || [ -z "$ANDROID_KEY_PASSWORD" ]; then
+            echo "Configure ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, and ANDROID_KEY_PASSWORD in GitHub Actions secrets." >&2
+            exit 1
+          fi
+
+          keystore="$RUNNER_TEMP/peykani-release.jks"
+          unsigned_apk="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          signed_apk="android/app/build/outputs/apk/release/peykani-myket.apk"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign \
+            --ks "$keystore" \
+            --ks-key-alias "$ANDROID_KEY_ALIAS" \
+            --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
+            --key-pass env:ANDROID_KEY_PASSWORD \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --out "$signed_apk" \
+            "$unsigned_apk"
+
+          verification=$("$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$signed_apk")
+          printf '%s\n' "$verification"
+          for scheme in v1 v2 v3; do
+            if ! printf '%s\n' "$verification" | grep -Eq "Verified using $scheme scheme.*: true"; then
+              echo "APK verification did not confirm the $scheme signature." >&2
+              exit 1
+            fi
+          done
+          sha256sum "$signed_apk" > "$signed_apk.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: peykani-myket-signed-apk
+          path: |
+            android/app/build/outputs/apk/release/peykani-myket.apk
+            android/app/build/outputs/apk/release/peykani-myket.apk.sha256
+          if-no-files-found: error

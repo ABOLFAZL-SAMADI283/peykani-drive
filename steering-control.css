@@ -1,0 +1,50 @@
+.safe-l.safe-b.touch-none-all.pointer-events-auto.absolute.rounded-full {
+  box-sizing: border-box;
+  overflow: hidden;
+  cursor: ew-resize;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 9999px;
+  background: rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  touch-action: none;
+  user-select: none;
+}
+
+.safe-l.safe-b.touch-none-all.pointer-events-auto.absolute.rounded-full > svg {
+  display: none;
+}
+
+.safe-l.safe-b.touch-none-all.pointer-events-auto.absolute.rounded-full::before {
+  position: absolute;
+  top: 50%;
+  right: 14%;
+  left: 14%;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.3);
+  content: "";
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.safe-l.safe-b.touch-none-all.pointer-events-auto.absolute.rounded-full::after {
+  position: absolute;
+  top: 50%;
+  left: var(--steering-thumb-x, 50%);
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  content: "";
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  transition: left 80ms ease-out;
+}
+
+.safe-l.safe-b.touch-none-all.pointer-events-auto.absolute.rounded-full[data-steering-active="true"]::after {
+  background: rgba(255, 255, 255, 0.3);
+  transition: none;
+}
